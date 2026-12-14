@@ -1,0 +1,22 @@
+---
+import { NAV, SITE } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__motto">{SITE.footer}</p>
+    <nav aria-label="Pie de página">
+      <ul>{NAV.slice(1).map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+    </nav>
+    <p class="meta">© {year} {SITE.author}. Todos los textos le pertenecen a su autora.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: clamp(4rem, 10vw, 7rem); padding-block: 3rem; border-top: 1px solid var(--line); text-align: center; }
+  .site-footer .container { display: grid; gap: 1.25rem; justify-items: center; }
+  .site-footer__motto { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; list-style: none; padding: 0; }
+  a { font-size: var(--step--1); color: var(--muted); transition: color 0.2s; }
+  a:hover { color: var(--accent); }
+</style>

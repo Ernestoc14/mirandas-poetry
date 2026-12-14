@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Página no encontrada">
+  <section class="container nf">
+    <p class="eyebrow">Error 404</p>
+    <h1>Esta página quedó fuera de contexto.</h1>
+    <p><a href="/">Volver al inicio →</a></p>
+  </section>
+</BaseLayout>
+<style>
+  .nf { text-align: center; padding-block: clamp(4rem, 12vw, 8rem); display: grid; gap: 1rem; justify-items: center; }
+  h1 { font-size: var(--step-3); max-width: 18ch; font-style: italic; font-weight: 400; }
+  a { color: var(--accent); }
+</style>

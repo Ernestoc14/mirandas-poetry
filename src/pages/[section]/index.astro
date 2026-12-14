@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../lib/posts';
+import { SECTIONS } from '../../lib/site';
+
+export function getStaticPaths() {
+  return SECTIONS.map((s) => ({ params: { section: s.key }, props: { label: s.label, blurb: s.blurb } }));
+}
+
+const { section } = Astro.params;
+const { label, blurb } = Astro.props;
+const posts = await getPosts(section);
+---
+<BaseLayout title={label} description={blurb}>
+  <header class="container page-head">
+    <p class="eyebrow">Sección</p>
+    <h1>{label}</h1>
+    <p class="page-head__blurb">{blurb}</p>
+    <p class="meta">{posts.length} {posts.length === 1 ? 'publicación' : 'publicaciones'}</p>
+  </header>
+  <section class="container">
+    {posts.length ? (
+      <ul class="post-grid">{posts.map((post) => <li><PostCard post={post} /></li>)}</ul>
+    ) : (
+      <div class="empty">
+        <p>Todavía no hay nada aquí.</p>
+        <p class="meta">Las buenas cosas tardan un poco.</p>
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head { padding-block: clamp(2.5rem, 7vw, 4.5rem) clamp(2rem, 5vw, 3rem); text-align: center; display: grid; gap: 0.75rem; justify-items: center; border-bottom: 1px solid var(--line); margin-bottom: clamp(2rem, 5vw, 3rem); }
+  h1 { font-size: var(--step-3); }
+  .page-head__blurb { font-size: var(--step-1); color: var(--muted); max-width: 36ch; font-family: var(--font-poem); font-style: italic; }
+  .empty { text-align: center; padding: 3rem 1rem; display: grid; gap: 0.25rem; font-family: var(--font-poem); font-size: var(--step-1); color: var(--ink); }
+</style>

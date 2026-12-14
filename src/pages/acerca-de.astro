@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Figure from '../components/Figure.astro';
+import { SITE } from '../lib/site';
+---
+<BaseLayout title="Acerca de">
+  <section class="container about">
+    <Figure class="about__photo" ratio="4 / 5" hint="Retrato: luz natural, blanco y negro o tonos cálidos." eager />
+    <div class="about__text">
+      <p class="eyebrow">Acerca de</p>
+      <h1>Hola, soy {SITE.author}.</h1>
+      <div class="prose">
+        <p>
+          Escribo para entender lo que siento, y a veces para recordarlo. <em>Fuera de contexto</em> es un
+          lugar para guardar poemas, canciones, películas y pequeñas ideas que, sacadas de su sitio,
+          terminan diciendo algo más.
+        </p>
+        <p>
+          No hay calendario ni temas obligatorios: solo cosas que merecen ser escritas.
+        </p>
+        <blockquote>Un espacio para mirar, escuchar y pensar.</blockquote>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-top: clamp(2.5rem, 7vw, 4.5rem); }
+  .about__text { display: grid; gap: 1rem; }
+  h1 { font-size: var(--step-3); }
+  .about .prose { margin: 0; }
+  @media (max-width: 760px) {
+    .about { grid-template-columns: 1fr; }
+    .about :global(.about__photo) { max-width: 22rem; width: 100%; margin-inline: auto; }
+  }
+</style>

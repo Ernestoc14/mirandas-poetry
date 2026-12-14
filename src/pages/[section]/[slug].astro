@@ -1,0 +1,84 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Figure from '../../components/Figure.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, postUrl } from '../../lib/posts';
+import { formatDate, sectionLabel } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { section: post.data.section, slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, section, tags, format, cover, coverAlt, imageHint } = post.data;
+const { Content } = await render(post);
+const isPoem = format === 'poema';
+const related = (await getPosts(section)).filter((p) => p.id !== post.id).slice(0, 2);
+---
+<BaseLayout title={title} description={description}>
+  <article class="post" class:list={{ 'post--poem': isPoem }}>
+    <header class="container post__head">
+      <p class="eyebrow"><a href={`/${section}/`}>{sectionLabel(section)}</a></p>
+      <h1>{title}</h1>
+      {description && <p class="post__dek">{description}</p>}
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {tags.length > 0 && <span> · {tags.join(' · ')}</span>}
+      </p>
+    </header>
+
+    {(cover || !isPoem) && (
+      <div class="container post__cover">
+        <Figure src={cover} alt={coverAlt} hint={imageHint} ratio="16 / 9" eager />
+      </div>
+    )}
+
+    <div class="container">
+      <div class:list={['prose', { 'prose--poem': isPoem }]}>
+        <Content />
+      </div>
+      {isPoem && <p class="signature" aria-hidden="true">—</p>}
+    </div>
+  </article>
+
+  {(newer || older) && (
+    <nav class="container pager" aria-label="Más publicaciones">
+      {older ? <a href={postUrl(older)} class="pager__prev"><span class="meta">← Anterior</span><span>{older.data.title}</span></a> : <span />}
+      {newer && <a href={postUrl(newer)} class="pager__next"><span class="meta">Siguiente →</span><span>{newer.data.title}</span></a>}
+    </nav>
+  )}
+
+  {related.length > 0 && (
+    <section class="container related" aria-labelledby="related-title">
+      <div class="section-head"><h2 id="related-title" class="eyebrow">También en {sectionLabel(section)}</h2></div>
+      <ul class="post-grid">{related.map((p) => <li><PostCard post={p} /></li>)}</ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .post__head { max-width: 48rem; text-align: center; display: grid; gap: 1rem; justify-items: center; padding-block: clamp(2.5rem, 7vw, 4.5rem) clamp(2rem, 5vw, 3rem); }
+  .post__head .eyebrow a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  h1 { font-size: var(--step-3); letter-spacing: -0.01em; }
+  .post--poem h1 { font-style: italic; font-weight: 400; }
+  .post__dek { font-family: var(--font-poem); font-style: italic; font-size: var(--step-1); color: var(--muted); max-width: 36ch; }
+  .post__cover { margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .post--poem .prose { padding-block: 1rem; }
+  .signature { text-align: center; color: var(--accent); margin-top: 3rem; font-family: var(--font-poem); font-size: 1.5rem; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(3.5rem, 8vw, 5rem); padding-top: 2rem; border-top: 1px solid var(--line); }
+  .pager .meta { font-family: var(--font-ui); font-weight: 400; }
+  .pager a { display: grid; gap: 0.35rem; padding: 1.1rem 1.25rem; border-radius: var(--radius); transition: background 0.2s; font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  .pager a:hover { background: var(--surface); }
+  .pager__next { text-align: right; grid-column: 2; }
+  .related { margin-top: clamp(3rem, 8vw, 5rem); }
+  @media (max-width: 560px) {
+    .pager { grid-template-columns: 1fr; }
+    .pager__next { grid-column: 1; text-align: left; }
+  }
+</style>

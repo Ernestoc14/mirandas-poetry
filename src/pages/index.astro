@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Figure from '../components/Figure.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/posts';
+import { SITE } from '../lib/site';
+
+const latest = (await getPosts()).slice(0, 4);
+---
+<BaseLayout>
+  <section class="container hero" aria-labelledby="hero-title">
+    <Figure
+      class="hero__image"
+      ratio="21 / 9"
+      eager
+      hint="Fotografía cinematográfica / analógica: una figura junto a una ventana lluviosa, luz suave, grano sutil."
+    />
+    <div class="hero__text">
+      <p class="eyebrow">Una publicación personal</p>
+      <h1 id="hero-title">Hay cosas que merecen <em>ser escritas.</em></h1>
+      <p class="hero__lede">{SITE.description}</p>
+    </div>
+  </section>
+
+  <section class="container latest" aria-labelledby="latest-title">
+    <hr class="rule" />
+    <div class="section-head">
+      <h2 id="latest-title" class="eyebrow">Últimas publicaciones</h2>
+      <a href="/escritos/">Ver escritos →</a>
+    </div>
+    {latest.length ? (
+      <ul class="post-grid post-grid--2">{latest.map((post) => <li><PostCard post={post} /></li>)}</ul>
+    ) : (
+      <p class="meta">Pronto habrá algo aquí.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { margin-top: clamp(2rem, 5vw, 3.5rem); }
+  .hero__text { padding-block: clamp(2rem, 6vw, 4rem); max-width: 46rem; display: grid; gap: 1rem; }
+  h1 { font-size: var(--step-3); letter-spacing: -0.015em; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+  .hero__lede { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 52ch; }
+  .latest .rule { margin-bottom: clamp(2rem, 5vw, 3rem); }
+  @media (max-width: 640px) {
+    .hero :global(.hero__image) { aspect-ratio: 4 / 3; }
+  }
+</style>
